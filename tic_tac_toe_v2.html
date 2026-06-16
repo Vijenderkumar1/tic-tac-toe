@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Tic-Tac-Toe by Vijender</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1f1c2c, #928DAB);
+            flex-direction: column;
+            gap: 20px;
+            color: #fff;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 380px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn.active {
+            background: rgba(0, 255, 204, 0.3);
+            border-color: #00ffcc;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+        }
+
+        .mode-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .status {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            height: 30px;
+            color: #00ffcc;
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.5);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .cell {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .cell.x {
+            color: #ff3366;
+            text-shadow: 0 0 15px rgba(255, 51, 102, 0.6);
+        }
+
+        .cell.o {
+            color: #00ffcc;
+            text-shadow: 0 0 15px rgba(0, 255, 204, 0.6);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .restart-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .restart-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .restart-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Social Links Styles */
+        .social-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 15px 30px;
+            display: flex;
+            gap: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .social-container:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 255, 204, 0.2);
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            transform: scale(1.05);
+        }
+
+        .social-link.insta:hover {
+            color: #e1306c;
+            text-shadow: 0 0 10px rgba(225, 48, 108, 0.6);
+        }
+
+        .social-link.linkedin:hover {
+            color: #0077b5;
+            text-shadow: 0 0 10px rgba(0, 119, 181, 0.6);
+        }
+
+        .social-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>Tic-Tac-Toe</h1>
+    
+    <div class="mode-selector">
+        <button class="mode-btn active" id="btn-pvp" onclick="setMode('pvp')">Player vs Player</button>
+        <button class="mode-btn" id="btn-pvc" onclick="setMode('pvc')">Player vs Computer</button>
+    </div>
+
+    <div class="status" id="status">Player X's Turn</div>
+
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <button class="restart-btn" onclick="initGame()">Restart Game</button>
+</div>
+
+<!-- Unblockable Social Links -->
+<div class="social-container">
+    <a href="https://www.instagram.com/itz_vijender1/" target="_blank" rel="noopener noreferrer" class="social-link insta">
+        <svg class="social-icon" viewBox="0 0 24 24">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+        </svg>
+        Instagram
+    </a>
+    <a href="https://www.linkedin.com/in/vijenderkumar15/" target="_blank" rel="noopener noreferrer" class="social-link linkedin">
+        <svg class="social-icon" viewBox="0 0 24 24">
+            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+        </svg>
+        LinkedIn
+    </a>
+</div>
+
+<script>
+    const cells = document.querySelectorAll('.cell');
+    const statusText = document.getElementById('status');
+    const btnPvp = document.getElementById('btn-pvp');
+    const btnPvc = document.getElementById('btn-pvc');
+
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let gameMode = 'pvp'; // 'pvp' or 'pvc'
+
+    const winningConditions = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+        [0, 4, 8], [2, 4, 6]             // Diagonals
+    ];
+
+    function initGame() {
+        board = ['', '', '', '', '', '', '', '', ''];
+        currentPlayer = 'X';
+        gameActive = true;
+        statusText.innerText = `Player X's Turn`;
+        statusText.style.color = '#00ffcc';
+        
+        cells.forEach(cell => {
+            cell.innerText = '';
+            cell.className = 'cell'; // Reset classes
+        });
+    }
+
+    function setMode(mode) {
+        gameMode = mode;
+        if (mode === 'pvp') {
+            btnPvp.classList.add('active');
+            btnPvc.classList.remove('active');
+        } else {
+            btnPvc.classList.add('active');
+            btnPvp.classList.remove('active');
+        }
+        initGame();
+    }
+
+    function handleCellClick(e) {
+        const cell = e.target;
+        const index = cell.getAttribute('data-index');
+
+        if (board[index] !== '' || !gameActive) return;
+
+        makeMove(cell, index, currentPlayer);
+
+        if (gameMode === 'pvc' && gameActive && currentPlayer === 'O') {
+            setTimeout(computerMove, 400); 
+        }
+    }
+
+    function makeMove(cell, index, player) {
+        board[index] = player;
+        cell.innerText = player;
+        cell.classList.add('taken', player.toLowerCase());
+        
+        checkWin();
+    }
+
+    function checkWin() {
+        let roundWon = false;
+
+        for (let i = 0; i < winningConditions.length; i++) {
+            const [a, b, c] = winningConditions[i];
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                roundWon = true;
+                break;
+            }
+        }
+
+        if (roundWon) {
+            statusText.innerText = `Player ${currentPlayer} Wins!`;
+            statusText.style.color = currentPlayer === 'X' ? '#ff3366' : '#00ffcc';
+            gameActive = false;
+            return;
+        }
+
+        if (!board.includes('')) {
+            statusText.innerText = 'Game Ended in a Draw!';
+            statusText.style.color = '#fff';
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        if (gameActive) {
+            statusText.innerText = gameMode === 'pvc' && currentPlayer === 'O' 
+                ? "Computer's Turn..." 
+                : `Player ${currentPlayer}'s Turn`;
+            statusText.style.color = currentPlayer === 'X' ? '#ff3366' : '#00ffcc';
+        }
+    }
+
+    function computerMove() {
+        let availableCells = [];
+        board.forEach((cell, index) => {
+            if (cell === '') availableCells.push(index);
+        });
+
+        if (availableCells.length === 0) return;
+
+        let move = findBestMove('O');
+        if (move === null) move = findBestMove('X');
+        if (move === null && availableCells.includes(4)) move = 4;
+        
+        if (move === null) {
+            const randomIndex = Math.floor(Math.random() * availableCells.length);
+            move = availableCells[randomIndex];
+        }
+
+        const cellToClick = document.querySelector(`.cell[data-index="${move}"]`);
+        makeMove(cellToClick, move, 'O');
+    }
+
+    function findBestMove(playerSymbol) {
+        for (let i = 0; i < winningConditions.length; i++) {
+            const [a, b, c] = winningConditions[i];
+            const cellsInCondition = [board[a], board[b], board[c]];
+            
+            if (cellsInCondition.filter(val => val === playerSymbol).length === 2 && 
+                cellsInCondition.includes('')) {
+                
+                if (board[a] === '') return a;
+                if (board[b] === '') return b;
+                if (board[c] === '') return c;
+            }
+        }
+        return null;
+    }
+
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+
+</script>
+
+</body>
+</html>
